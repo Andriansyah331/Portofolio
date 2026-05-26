@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Xavier — Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c0:#05070a;--c1:#080c12;--c2:#0e1520;--c3:#15202e;
+  --accent:#00f0c8;--accent2:#6c3cff;--accent3:#ff3c7e;
+  --txt:#dce8f5;--muted:#4a6070;--dim:#1d2d3d;
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  font-family:'Cabinet Grotesk',sans-serif;
+  background:var(--c0);color:var(--txt);
+  overflow-x:hidden;cursor:none;
+}
+
+/* ── CURSOR ── */
+#cur,#cur2{position:fixed;pointer-events:none;z-index:9999;border-radius:50%;top:0;left:0}
+#cur{width:8px;height:8px;background:var(--accent);mix-blend-mode:screen;transition:transform .08s}
+#cur2{width:40px;height:40px;border:1px solid rgba(0,240,200,.35);transform:translate(-16px,-16px);transition:transform .25s cubic-bezier(.16,1,.3,1),width .25s,height .25s,border-color .25s}
+body:has(a:hover) #cur2,body:has(button:hover) #cur2{width:60px;height:60px;border-color:rgba(0,240,200,.6);transform:translate(-26px,-26px)}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  padding:24px 60px;display:flex;justify-content:space-between;align-items:center;
+  transition:background .4s,backdrop-filter .4s;
+}
+nav.stuck{background:rgba(5,7,10,.88);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.05)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.06em;color:var(--accent)}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+.nav-cta{border:1px solid rgba(0,240,200,.3);color:var(--accent);padding:10px 22px;border-radius:3px;text-decoration:none;font-size:.78rem;letter-spacing:.1em;font-weight:700;text-transform:uppercase;transition:all .2s}
+.nav-cta:hover{background:rgba(0,240,200,.08)}
+
+/* ══════════ HERO ══════════ */
+#hero{
+  height:100vh;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* GPU-composited canvas layers */
+.hl{position:absolute;inset:0;will-change:transform}
+
+#hero-grid{
+  background-image:
+    linear-gradient(rgba(0,240,200,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,240,200,.035) 1px,transparent 1px);
+  background-size:72px 72px;
+  transform:perspective(700px) rotateX(18deg) scale(1.4);
+  transform-origin:50% 85%;
+}
+#hero-glow1{
+  background:radial-gradient(ellipse 70% 60% at 25% 40%,rgba(108,60,255,.14),transparent);
+}
+#hero-glow2{
+  background:radial-gradient(ellipse 60% 50% at 75% 60%,rgba(0,240,200,.1),transparent);
+}
+#hero-glow3{
+  background:radial-gradient(ellipse 40% 40% at 50% 50%,rgba(255,60,126,.06),transparent);
+}
+
+/* SVG line field */
+#hero-lines{opacity:.18}
+
+.hero-content{
+  position:relative;z-index:10;text-align:center;
+  will-change:transform,opacity;
+}
+.hero-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,240,200,.07);border:1px solid rgba(0,240,200,.2);
+  border-radius:100px;padding:7px 18px;
+  font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  margin-bottom:36px;opacity:0;animation:up .7s .1s ease both;
+}
+.chip-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.hero-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5rem,14vw,13rem);
+  line-height:.9;letter-spacing:.03em;
+  opacity:0;animation:up .9s .2s ease both;
+}
+.hero-name .line1{display:block;color:var(--txt)}
+.hero-name .line2{
+  display:block;
+  background:linear-gradient(120deg,var(--accent) 0%,var(--accent2) 45%,var(--accent3) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  position:relative;
+}
+/* Split-text shimmer */
+.hero-name .line2::after{
+  content:attr(data-t);
+  position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  background-size:200% 100%;
+  animation:shimmer 4s 2s ease infinite;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.hero-sub{
+  font-size:1.05rem;color:var(--muted);max-width:480px;
+  margin:28px auto 52px;line-height:1.85;font-weight:400;
+  opacity:0;animation:up .8s .35s ease both;
+}
+.hero-btns{display:flex;gap:16px;justify-content:center;opacity:0;animation:up .8s .45s ease both}
+
+.btn-p{
+  background:var(--accent);color:#05070a;
+  padding:15px 36px;border-radius:3px;text-decoration:none;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:900;
+  font-size:.88rem;letter-spacing:.06em;text-transform:uppercase;
+  transition:transform .2s,box-shadow .2s;
+  position:relative;overflow:hidden;
+}
+.btn-p::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%);
+  background-size:200%;background-position:200%;
+  transition:background-position .5s;
+}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,240,200,.3)}
+.btn-p:hover::after{background-position:-200%}
+.btn-o{
+  border:1px solid rgba(255,255,255,.1);color:var(--txt);
+  padding:15px 36px;border-radius:3px;text-decoration:none;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:700;
+  font-size:.88rem;letter-spacing:.06em;text-transform:uppercase;
+  transition:all .2s;
+}
+.btn-o:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px)}
+
+.scroll-indicator{
+  position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:0;animation:fadeIn 1s 1.2s both;
+}
+.scroll-text{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.scroll-track{width:1px;height:56px;background:var(--dim);position:relative;overflow:hidden}
+.scroll-fill{
+  position:absolute;top:0;left:0;right:0;
+  height:50%;background:linear-gradient(to bottom,transparent,var(--accent));
+  animation:scrollFill 2s ease infinite;
+}
+@keyframes scrollFill{
+  0%{top:-50%;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}
+}
+
+@keyframes up{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* Starburst deco */
+.star-deco{
+  position:absolute;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0deg,rgba(0,240,200,.12) 10deg,transparent 20deg);
+  animation:starSpin 20s linear infinite;
+  will-change:transform;
+}
+@keyframes starSpin{to{transform:rotate(360deg)}}
+
+/* ══════════ SECTION COMMON ══════════ */
+.s{position:relative;overflow:hidden}
+.wrap{max-width:1160px;margin:0 auto;padding:0 60px}
+.s-tag{
+  font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--accent);display:flex;align-items:center;gap:14px;margin-bottom:14px;
+}
+.s-tag::after{content:'';flex:0 0 50px;height:1px;background:rgba(0,240,200,.3)}
+h2.s-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.8rem,6vw,5rem);
+  letter-spacing:.04em;line-height:.95;margin-bottom:18px;
+}
+.s-desc{color:var(--muted);font-size:.92rem;line-height:1.9;max-width:420px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(48px);transition:opacity .75s cubic-bezier(.16,1,.3,1),transform .75s cubic-bezier(.16,1,.3,1)}
+.rv.on{opacity:1;transform:none}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}.rv.d4{transition-delay:.4s}
+
+/* ══════════ ABOUT ══════════ */
+#about{padding:160px 0;background:var(--c1)}
+
+.about-layout{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center}
+
+.portrait-wrap{
+  position:relative;aspect-ratio:3/4;max-width:380px;
+}
+.portrait-frame{
+  position:relative;width:100%;height:100%;
+  border:1px solid rgba(255,255,255,.06);
+  overflow:hidden;background:var(--c2);
+}
+.portrait-inner{
+  width:100%;height:100%;
+  background:linear-gradient(160deg,var(--c2),var(--c3));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:7rem;
+  color:rgba(0,240,200,.08);letter-spacing:.1em;
+  transition:transform .6s cubic-bezier(.16,1,.3,1);
+  will-change:transform;
+}
+.portrait-wrap:hover .portrait-inner{transform:scale(1.04)}
+.portrait-corner{
+  position:absolute;width:20px;height:20px;
+  border-color:var(--accent);border-style:solid;border-width:0;
+}
+.pc-tl{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px}
+.pc-tr{top:-1px;right:-1px;border-top-width:2px;border-right-width:2px}
+.pc-bl{bottom:-1px;left:-1px;border-bottom-width:2px;border-left-width:2px}
+.pc-br{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px}
+
+.exp-badge{
+  position:absolute;bottom:-28px;right:-28px;
+  background:var(--c0);border:1px solid var(--dim);
+  padding:20px 24px;z-index:2;
+}
+.exp-num{font-family:'Bebas Neue',sans-serif;font-size:3.2rem;line-height:1;color:var(--accent);letter-spacing:.04em}
+.exp-label{font-size:.72rem;letter-spacing:.1em;color:var(--muted);margin-top:4px;text-transform:uppercase}
+
+.about-info{padding-top:20px}
+.about-p{color:var(--muted);font-size:.9rem;line-height:1.95;margin-bottom:20px}
+.about-pills{display:flex;flex-wrap:wrap;gap:10px;margin:32px 0}
+.pill{
+  padding:8px 18px;border:1px solid var(--dim);
+  border-radius:2px;font-size:.78rem;font-weight:700;
+  color:var(--muted);letter-spacing:.04em;
+  transition:all .25s;cursor:default;
+}
+.pill:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,240,200,.05)}
+.kpi-row{display:flex;gap:48px;border-top:1px solid var(--dim);padding-top:32px;margin-bottom:36px}
+.kpi-num{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;letter-spacing:.04em;line-height:1;color:var(--txt)}
+.kpi-num span{color:var(--accent)}
+.kpi-label{font-size:.72rem;letter-spacing:.08em;color:var(--muted);margin-top:5px;text-transform:uppercase}
+
+/* bg text */
+.bg-word{
+  position:absolute;right:-20px;top:50%;transform:translateY(-50%);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(8rem,20vw,18rem);
+  letter-spacing:.05em;
+  color:rgba(255,255,255,.015);
+  pointer-events:none;user-select:none;white-space:nowrap;
+  will-change:transform;
+}
+
+/* ══════════ SKILLS ══════════ */
+#skills{padding:140px 0}
+.skills-head{text-align:center;margin-bottom:70px}
+.skills-head .s-tag{justify-content:center}
+.skills-head .s-tag::after{display:none}
+.skills-head .s-desc{margin:0 auto}
+
+.skills-hex{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:3px;
+  max-width:900px;margin:0 auto;
+}
+.hex-card{
+  flex:0 0 140px;background:var(--c2);
+  border:1px solid var(--dim);padding:28px 16px 24px;
+  text-align:center;position:relative;overflow:hidden;
+  transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .3s,background .3s;
+  cursor:default;
+}
+.hex-card::before{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.16,1,.3,1);
+}
+.hex-card:hover{transform:translateY(-8px) scale(1.02);border-color:rgba(0,240,200,.25);background:rgba(0,240,200,.04)}
+.hex-card:hover::before{transform:scaleX(1)}
+.hex-icon{font-size:1.9rem;margin-bottom:12px;display:block}
+.hex-name{font-size:.85rem;font-weight:800;letter-spacing:.02em;color:var(--txt)}
+.hex-lvl{font-size:.68rem;letter-spacing:.08em;color:var(--muted);margin-top:5px;text-transform:uppercase}
+.hex-bar{height:2px;background:var(--dim);border-radius:2px;margin-top:12px;overflow:hidden}
+.hex-fill{
+  height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 1.2s cubic-bezier(.16,1,.3,1);
+}
+.hex-fill.go{transform:scaleX(var(--w))}
+
+/* ticker */
+.ticker-wrap{
+  padding:22px 0;overflow:hidden;
+  border-top:1px solid var(--dim);border-bottom:1px solid var(--dim);
+  margin:70px 0 0;background:rgba(0,240,200,.02);
+}
+.ticker-track{display:flex;gap:80px;width:max-content;animation:tick 30s linear infinite}
+.ticker-track:hover{animation-play-state:paused}
+.ticker-item{
+  font-family:'Bebas Neue',sans-serif;font-size:1.3rem;
+  letter-spacing:.1em;color:var(--muted);white-space:nowrap;
+  display:flex;align-items:center;gap:80px;
+}
+.ticker-item::after{content:'◆';font-size:.55rem;color:var(--accent)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ══════════ PROJECTS ══════════ */
+#projects{padding:140px 0;background:var(--c1)}
+
+.proj-header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:60px;
+}
+.proj-grid{display:grid;grid-template-columns:7fr 5fr;gap:3px}
+.proj-grid .proj-card:nth-child(3){grid-column:1}
+.proj-grid .proj-card:nth-child(4){grid-column:2;grid-row:2}
+
+.proj-card{
+  background:var(--c2);border:1px solid var(--dim);
+  overflow:hidden;position:relative;cursor:pointer;
+  transition:border-color .35s;
+}
+.proj-card:hover{border-color:rgba(0,240,200,.2)}
+
+.proj-thumb{
+  width:100%;aspect-ratio:16/9;overflow:hidden;
+  position:relative;
+}
+.proj-thumb-bg{
+  width:100%;height:100%;
+  transition:transform .7s cubic-bezier(.16,1,.3,1);
+  will-change:transform;
+  display:flex;align-items:center;justify-content:center;
+}
+.proj-card:hover .proj-thumb-bg{transform:scale(1.06)}
+.proj-thumb-label{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:4.5rem;letter-spacing:.06em;
+  opacity:.12;pointer-events:none;user-select:none;
+}
+.proj-thumb-bar{
+  position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .5s cubic-bezier(.16,1,.3,1);
+}
+.proj-card:hover .proj-thumb-bar{transform:scaleX(1)}
+
+.proj-info{padding:28px 28px 32px}
+.proj-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.ptag{
+  font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 11px;border-radius:2px;font-weight:700;
+  background:rgba(0,240,200,.07);color:var(--accent);
+  border:1px solid rgba(0,240,200,.15);
+}
+.proj-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.8rem;letter-spacing:.04em;line-height:1;
+  margin-bottom:12px;
+}
+.proj-desc{font-size:.85rem;color:var(--muted);line-height:1.85;margin-bottom:22px}
+.proj-link{
+  display:inline-flex;align-items:center;gap:10px;
+  color:var(--accent);font-size:.8rem;letter-spacing:.06em;font-weight:700;
+  text-decoration:none;text-transform:uppercase;
+  transition:gap .2s;
+}
+.proj-link:hover{gap:18px}
+.proj-arrow{display:inline-block;transition:transform .2s}
+.proj-link:hover .proj-arrow{transform:translate(4px,-2px)}
+
+/* ══════════ TESTIMONIALS ══════════ */
+#testimonials{padding:140px 0}
+.testi-head{text-align:center;margin-bottom:60px}
+.testi-head .s-tag{justify-content:center}
+.testi-head .s-tag::after{display:none}
+
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.testi-card{
+  background:var(--c2);border:1px solid var(--dim);
+  padding:36px;position:relative;overflow:hidden;
+  transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .35s,background .35s;
+}
+.testi-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:0;
+  background:linear-gradient(to bottom,rgba(0,240,200,.06),transparent);
+  transition:height .4s;
+}
+.testi-card:hover{transform:translateY(-6px);border-color:rgba(0,240,200,.18);background:rgba(0,240,200,.025)}
+.testi-card:hover::before{height:100%}
+
+.testi-q{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:4.5rem;line-height:.8;color:var(--accent);
+  opacity:.2;margin-bottom:20px;letter-spacing:0;
+}
+.testi-stars{display:flex;gap:4px;margin-bottom:16px}
+.star{color:#f5c842;font-size:.8rem}
+.testi-body{
+  font-size:.88rem;color:var(--muted);line-height:1.9;
+  font-style:italic;margin-bottom:28px;
+}
+.testi-person{display:flex;align-items:center;gap:16px}
+.testi-av{
+  width:48px;height:48px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:1rem;
+}
+.testi-name{font-size:.92rem;font-weight:800;letter-spacing:.02em}
+.testi-role{font-size:.72rem;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+
+/* ══════════ CONTACT ══════════ */
+#contact{padding:160px 0;background:var(--c1);position:relative;overflow:hidden}
+.contact-glow{
+  position:absolute;bottom:-200px;left:50%;transform:translateX(-50%);
+  width:900px;height:500px;
+  background:radial-gradient(ellipse,rgba(0,240,200,.06),transparent 70%);
+  pointer-events:none;
+}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start;position:relative;z-index:1}
+.contact-lede{font-size:1.2rem;color:var(--muted);line-height:1.8;margin:20px 0 44px;max-width:380px}
+.contact-links{display:flex;flex-direction:column;gap:14px}
+.c-link{
+  display:flex;align-items:center;gap:18px;
+  background:var(--c2);border:1px solid var(--dim);
+  padding:18px 22px;text-decoration:none;color:var(--txt);
+  transition:all .3s cubic-bezier(.16,1,.3,1);
+  position:relative;overflow:hidden;
+}
+.c-link::after{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:var(--accent);transform:scaleY(0);transform-origin:bottom;
+  transition:transform .3s cubic-bezier(.16,1,.3,1);
+}
+.c-link:hover{background:rgba(0,240,200,.05);border-color:rgba(0,240,200,.2);transform:translateX(6px);color:var(--accent)}
+.c-link:hover::after{transform:scaleY(1)}
+.c-icon{
+  width:40px;height:40px;background:rgba(0,240,200,.08);
+  border:1px solid rgba(0,240,200,.15);border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:.95rem;
+}
+.c-link-text{font-size:.88rem;font-weight:700}
+
+.form-group{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.form-label{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.form-input,.form-textarea{
+  background:var(--c2);border:1px solid var(--dim);
+  padding:15px 18px;color:var(--txt);
+  font-family:'Cabinet Grotesk',sans-serif;font-size:.9rem;
+  outline:none;transition:border-color .25s;width:100%;border-radius:0;
+}
+.form-input:focus,.form-textarea:focus{border-color:rgba(0,240,200,.4)}
+.form-textarea{resize:vertical;min-height:130px}
+::placeholder{color:var(--muted)}
+
+/* ══════════ FOOTER ══════════ */
+footer{
+  padding:36px 60px;border-top:1px solid var(--dim);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.f-copy{font-size:.78rem;color:var(--muted)}
+.f-socials{display:flex;gap:14px}
+.f-soc{
+  width:38px;height:38px;border:1px solid var(--dim);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:800;
+  transition:all .2s;
+}
+.f-soc:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ══════════ MEDIA ══════════ */
+@media(max-width:860px){
+  nav{padding:18px 24px}.nav-links{display:none}
+  .wrap{padding:0 24px}
+  #hero{} 
+  .about-layout,.contact-grid{grid-template-columns:1fr;gap:50px}
+  .portrait-wrap{display:none}
+  .proj-grid{grid-template-columns:1fr}
+  .proj-grid .proj-card:nth-child(n){grid-column:1;grid-row:auto}
+  .testi-grid{grid-template-columns:1fr}
+  footer{flex-direction:column;gap:20px}
+  .kpi-row{gap:28px}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <span class="logo">AX.</span>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Stack</a></li>
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Hire Me</a>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section id="hero">
+
+  <!-- Parallax bg layers (GPU composited) -->
+  <div class="hl" id="hero-grid" data-speed="0.08"></div>
+  <div class="hl" id="hero-glow1" data-speed="0.12"></div>
+  <div class="hl" id="hero-glow2" data-speed="-0.1"></div>
+  <div class="hl" id="hero-glow3" data-speed="0.18"></div>
+
+  <!-- Decorative star rings -->
+  <div class="star-deco" style="width:600px;height:600px;top:50%;left:20%;margin-top:-300px;margin-left:-300px;opacity:.5"></div>
+  <div class="star-deco" style="width:400px;height:400px;top:50%;right:15%;margin-top:-200px;margin-right:-200px;animation-duration:28s;animation-direction:reverse;opacity:.4"></div>
+
+  <!-- SVG line burst -->
+  <svg id="hero-lines" class="hl" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" data-speed="0.05">
+    <g stroke="rgba(0,240,200,1)" stroke-width=".5" fill="none">
+      <line x1="720" y1="450" x2="0" y2="0"/>
+      <line x1="720" y1="450" x2="360" y2="0"/>
+      <line x1="720" y1="450" x2="720" y2="0"/>
+      <line x1="720" y1="450" x2="1080" y2="0"/>
+      <line x1="720" y1="450" x2="1440" y2="0"/>
+      <line x1="720" y1="450" x2="1440" y2="225"/>
+      <line x1="720" y1="450" x2="1440" y2="450"/>
+      <line x1="720" y1="450" x2="1440" y2="675"/>
+      <line x1="720" y1="450" x2="1440" y2="900"/>
+      <line x1="720" y1="450" x2="1080" y2="900"/>
+      <line x1="720" y1="450" x2="720" y2="900"/>
+      <line x1="720" y1="450" x2="360" y2="900"/>
+      <line x1="720" y1="450" x2="0" y2="900"/>
+      <line x1="720" y1="450" x2="0" y2="675"/>
+      <line x1="720" y1="450" x2="0" y2="450"/>
+      <line x1="720" y1="450" x2="0" y2="225"/>
+      <!-- concentric rings -->
+      <circle cx="720" cy="450" r="120"/>
+      <circle cx="720" cy="450" r="240"/>
+      <circle cx="720" cy="450" r="380"/>
+    </g>
+  </svg>
+
+  <div class="hero-content" id="hero-content">
+    <div class="hero-chip">
+      <span class="chip-dot"></span>
+      Open to opportunities
+    </div>
+    <h1 class="hero-name">
+      <span class="line1">ALEX</span>
+      <span class="line2" data-t="XAVIER">XAVIER</span>
+    </h1>
+    <p class="hero-sub">Full-stack engineer crafting digital products that are both technically excellent and beautifully human.</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-p">See My Work →</a>
+      <a href="#contact" class="btn-o">Let's Talk</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-track"><div class="scroll-fill"></div></div>
+  </div>
+</section>
+
+<!-- ══════════ ABOUT ══════════ -->
+<section id="about" class="s">
+  <div class="wrap">
+    <div class="about-layout">
+      <div class="rv" id="portrait-wrap-outer">
+        <div class="portrait-wrap">
+          <div class="portrait-corner pc-tl"></div>
+          <div class="portrait-corner pc-tr"></div>
+          <div class="portrait-corner pc-bl"></div>
+          <div class="portrait-corner pc-br"></div>
+          <div class="portrait-frame">
+            <div class="portrait-inner" data-parallax-inner>{ }</div>
+          </div>
+          <div class="exp-badge">
+            <div class="exp-num">5+</div>
+            <div class="exp-label">Years of Code</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-info">
+        <div class="s-tag rv">About Me</div>
+        <h2 class="s-title rv d1">Building what<br>others imagine.</h2>
+        <p class="about-p rv d2">I'm a Full Stack Developer based in Jakarta who obsesses over the details — pixel-perfect UIs, clean architecture, and experiences that just feel right. I bring ideas to life from concept to deploy.</p>
+        <p class="about-p rv d2">Outside of work: open source contributor, mechanical keyboard enthusiast, and occasional competitive cyclist.</p>
+        <div class="about-pills rv d3">
+          <span class="pill">Problem Solver</span>
+          <span class="pill">Clean Code</span>
+          <span class="pill">Fast Learner</span>
+          <span class="pill">Team Player</span>
+          <span class="pill">Open Source</span>
+        </div>
+        <div class="kpi-row rv d3">
+          <div><div class="kpi-num">32<span>+</span></div><div class="kpi-label">Projects</div></div>
+          <div><div class="kpi-num">18<span>+</span></div><div class="kpi-label">Clients</div></div>
+          <div><div class="kpi-num">99<span>%</span></div><div class="kpi-label">Delivery Rate</div></div>
+        </div>
+        <a href="#" class="btn-p rv d4" style="display:inline-block">Download CV →</a>
+      </div>
+    </div>
+  </div>
+  <div class="bg-word" data-bgword>ABOUT</div>
+</section>
+
+<!-- ══════════ SKILLS ══════════ -->
+<section id="skills" class="s">
+  <div class="wrap">
+    <div class="skills-head">
+      <div class="s-tag rv">Tech Stack</div>
+      <h2 class="s-title rv d1">What I work with</h2>
+      <p class="s-desc rv d2">Battle-tested tools I use to ship production-grade products.</p>
+    </div>
+
+    <div class="skills-hex rv">
+      <div class="hex-card"><span class="hex-icon">⚛️</span><div class="hex-name">React</div><div class="hex-lvl">Expert</div><div class="hex-bar"><div class="hex-fill" style="--w:.95"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">▲</span><div class="hex-name">Next.js</div><div class="hex-lvl">Expert</div><div class="hex-bar"><div class="hex-fill" style="--w:.93"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">🔷</span><div class="hex-name">TypeScript</div><div class="hex-lvl">Expert</div><div class="hex-bar"><div class="hex-fill" style="--w:.92"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">🟢</span><div class="hex-name">Node.js</div><div class="hex-lvl">Expert</div><div class="hex-bar"><div class="hex-fill" style="--w:.91"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">🐍</span><div class="hex-name">Python</div><div class="hex-lvl">Advanced</div><div class="hex-bar"><div class="hex-fill" style="--w:.85"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">🐘</span><div class="hex-name">PostgreSQL</div><div class="hex-lvl">Advanced</div><div class="hex-bar"><div class="hex-fill" style="--w:.83"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">🌿</span><div class="hex-name">MongoDB</div><div class="hex-lvl">Advanced</div><div class="hex-bar"><div class="hex-fill" style="--w:.80"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">🐳</span><div class="hex-name">Docker</div><div class="hex-lvl">Advanced</div><div class="hex-bar"><div class="hex-fill" style="--w:.82"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">☁️</span><div class="hex-name">AWS</div><div class="hex-lvl">Intermediate</div><div class="hex-bar"><div class="hex-fill" style="--w:.72"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">⚡</span><div class="hex-name">GraphQL</div><div class="hex-lvl">Advanced</div><div class="hex-bar"><div class="hex-fill" style="--w:.78"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">🔥</span><div class="hex-name">Firebase</div><div class="hex-lvl">Advanced</div><div class="hex-bar"><div class="hex-fill" style="--w:.80"></div></div></div>
+      <div class="hex-card"><span class="hex-icon">🎨</span><div class="hex-name">Figma</div><div class="hex-lvl">Advanced</div><div class="hex-bar"><div class="hex-fill" style="--w:.77"></div></div></div>
+    </div>
+  </div>
+
+  <div class="ticker-wrap">
+    <div class="ticker-track" id="ticker">
+      <div class="ticker-item">React</div><div class="ticker-item">TypeScript</div><div class="ticker-item">Node.js</div><div class="ticker-item">Next.js</div><div class="ticker-item">Python</div><div class="ticker-item">Docker</div><div class="ticker-item">AWS</div><div class="ticker-item">PostgreSQL</div><div class="ticker-item">MongoDB</div><div class="ticker-item">GraphQL</div><div class="ticker-item">Tailwind</div><div class="ticker-item">Redis</div>
+      <div class="ticker-item">React</div><div class="ticker-item">TypeScript</div><div class="ticker-item">Node.js</div><div class="ticker-item">Next.js</div><div class="ticker-item">Python</div><div class="ticker-item">Docker</div><div class="ticker-item">AWS</div><div class="ticker-item">PostgreSQL</div><div class="ticker-item">MongoDB</div><div class="ticker-item">GraphQL</div><div class="ticker-item">Tailwind</div><div class="ticker-item">Redis</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PROJECTS ══════════ -->
+<section id="projects" class="s">
+  <div class="wrap">
+    <div class="proj-header">
+      <div>
+        <div class="s-tag rv">Selected Work</div>
+        <h2 class="s-title rv d1">Projects that<br>ship.</h2>
+      </div>
+      <a href="#" class="btn-o rv d1" style="align-self:flex-end">View All →</a>
+    </div>
+    <div class="proj-grid">
+      <div class="proj-card rv">
+        <div class="proj-thumb">
+          <div class="proj-thumb-bg" style="background:linear-gradient(135deg,#0e1520,#1a2840)">
+            <span class="proj-thumb-label" style="color:rgba(0,240,200,1)">ECOM</span>
+          </div>
+          <div class="proj-thumb-bar"></div>
+        </div>
+        <div class="proj-info">
+          <div class="proj-tags"><span class="ptag">Next.js</span><span class="ptag">TypeScript</span><span class="ptag">Stripe</span></div>
+          <h3 class="proj-title">ShopFlow Platform</h3>
+          <p class="proj-desc">A full-featured e-commerce platform with real-time inventory, multi-vendor support, and seamless payment integration handling 10k+ daily transactions.</p>
+          <a href="#" class="proj-link">View Project <span class="proj-arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="proj-card rv d1">
+        <div class="proj-thumb">
+          <div class="proj-thumb-bg" style="background:linear-gradient(135deg,#0e1020,#1a1540)">
+            <span class="proj-thumb-label" style="color:rgba(108,60,255,1)">AI</span>
+          </div>
+          <div class="proj-thumb-bar"></div>
+        </div>
+        <div class="proj-info">
+          <div class="proj-tags"><span class="ptag">Python</span><span class="ptag">FastAPI</span><span class="ptag">OpenAI</span></div>
+          <h3 class="proj-title">NeuralDoc AI</h3>
+          <p class="proj-desc">Document intelligence platform that extracts and analyzes data from any file using LLM pipelines.</p>
+          <a href="#" class="proj-link">View Project <span class="proj-arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="proj-card rv d2">
+        <div class="proj-thumb">
+          <div class="proj-thumb-bg" style="background:linear-gradient(135deg,#1a1020,#281540)">
+            <span class="proj-thumb-label" style="color:rgba(255,60,126,1)">SAAS</span>
+          </div>
+          <div class="proj-thumb-bar"></div>
+        </div>
+        <div class="proj-info">
+          <div class="proj-tags"><span class="ptag">React</span><span class="ptag">Node.js</span><span class="ptag">PostgreSQL</span></div>
+          <h3 class="proj-title">TaskFlow Pro</h3>
+          <p class="proj-desc">Team collaboration SaaS with real-time boards, AI summaries, and deep integrations with 50+ productivity tools.</p>
+          <a href="#" class="proj-link">View Project <span class="proj-arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="proj-card rv d3">
+        <div class="proj-thumb">
+          <div class="proj-thumb-bg" style="background:linear-gradient(135deg,#0e1a18,#0d2520)">
+            <span class="proj-thumb-label" style="color:rgba(0,240,200,.7)">WEB3</span>
+          </div>
+          <div class="proj-thumb-bar"></div>
+        </div>
+        <div class="proj-info">
+          <div class="proj-tags"><span class="ptag">Solidity</span><span class="ptag">Ethers.js</span></div>
+          <h3 class="proj-title">NFT Market</h3>
+          <p class="proj-desc">Decentralized NFT marketplace. 2M+ in trading volume. Lazy minting, auctions, royalties.</p>
+          <a href="#" class="proj-link">View Project <span class="proj-arrow">→</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bg-word" data-bgword>WORK</div>
+</section>
+
+<!-- ══════════ TESTIMONIALS ══════════ -->
+<section id="testimonials" class="s">
+  <div class="wrap">
+    <div class="testi-head">
+      <div class="s-tag rv">Testimonials</div>
+      <h2 class="s-title rv d1">What clients say</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card rv">
+        <div class="testi-q">"</div>
+        <div class="testi-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testi-body">Alex delivered our platform 2 weeks ahead of schedule. The code quality was exceptional and the UI exceeded every expectation. He truly understands both the technical and business sides.</p>
+        <div class="testi-person">
+          <div class="testi-av" style="background:linear-gradient(135deg,#6c3cff,#ff3c7e)">SR</div>
+          <div><div class="testi-name">Sarah Ramos</div><div class="testi-role">CTO, LaunchPad Inc.</div></div>
+        </div>
+      </div>
+      <div class="testi-card rv d1">
+        <div class="testi-q">"</div>
+        <div class="testi-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testi-body">Working with Alex was a game-changer. He transformed our clunky legacy system into a blazing-fast modern app. Always proactive, always communicative.</p>
+        <div class="testi-person">
+          <div class="testi-av" style="background:linear-gradient(135deg,#00f0c8,#6c3cff)">MT</div>
+          <div><div class="testi-name">Marcus Torres</div><div class="testi-role">Founder, Nexus Studio</div></div>
+        </div>
+      </div>
+      <div class="testi-card rv d2">
+        <div class="testi-q">"</div>
+        <div class="testi-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+        <p class="testi-body">The AI integration Alex built for our document pipeline cut processing time by 80%. Rare combination of technical depth and communication clarity. Would hire again instantly.</p>
+        <div class="testi-person">
+          <div class="testi-av" style="background:linear-gradient(135deg,#ff3c7e,#6c3cff)">AL</div>
+          <div><div class="testi-name">Aisha Lim</div><div class="testi-role">CEO, DataBridge Corp.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CONTACT ══════════ -->
+<section id="contact" class="s">
+  <div class="contact-glow"></div>
+  <div class="wrap">
+    <div class="contact-grid">
+      <div>
+        <div class="s-tag rv">Contact</div>
+        <h2 class="s-title rv d1">Let's build<br>something great.</h2>
+        <p class="contact-lede rv d2">Have a project in mind or just want to connect? My inbox is always open.</p>
+        <div class="contact-links rv d3">
+          <a href="mailto:alex@example.com" class="c-link">
+            <div class="c-icon">✉</div>
+            <span class="c-link-text">alex@example.com</span>
+          </a>
+          <a href="#" class="c-link">
+            <div class="c-icon" style="font-size:.78rem;font-weight:900">GH</div>
+            <span class="c-link-text">github.com/alexavier</span>
+          </a>
+          <a href="#" class="c-link">
+            <div class="c-icon" style="font-size:.78rem;font-weight:900">LI</div>
+            <span class="c-link-text">linkedin.com/in/alexavier</span>
+          </a>
+        </div>
+      </div>
+      <div class="rv d2">
+        <form onsubmit="submitForm(event)">
+          <div class="form-group">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-input" placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" placeholder="john@company.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-textarea" placeholder="Tell me about your project..."></textarea>
+          </div>
+          <button type="submit" class="btn-p" id="send-btn" style="width:100%;cursor:pointer;border:none;font-size:.88rem">Send Message →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <span class="f-copy">© 2025 Alex Xavier — Built with craft & caffeine.</span>
+  <div class="f-socials">
+    <a href="#" class="f-soc">GH</a>
+    <a href="#" class="f-soc">LI</a>
+    <a href="#" class="f-soc">TW</a>
+    <a href="#" class="f-soc">DR</a>
+  </div>
+</footer>
+
+<script>
+// ─── CURSOR (interpolated, 60fps) ───────────────────────────────────
+const cur=document.getElementById('cur');
+const cur2=document.getElementById('cur2');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+(function animCursor(){
+  cur.style.transform=`translate(${mx-4}px,${my-4}px)`;
+  cx+=(mx-cx)*.14; cy+=(my-cy)*.14;
+  cur2.style.transform=`translate(${cx-20}px,${cy-20}px)`;
+  requestAnimationFrame(animCursor);
+})();
+
+// ─── NAV STUCK ───────────────────────────────────────────────────────
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('stuck',scrollY>60),{passive:true});
+
+// ─── PARALLAX ENGINE ─────────────────────────────────────────────────
+// Pure CSS transform (GPU), no layout thrash, batched in single rAF
+const layers=[];
+// Hero layers
+document.querySelectorAll('.hl[data-speed]').forEach(el=>{
+  layers.push({el,speed:+el.dataset.speed,type:'scroll-y'});
+});
+// Background text words (horizontal parallax)
+document.querySelectorAll('[data-bgword]').forEach(el=>{
+  layers.push({el,speed:.18,type:'bgword'});
+});
+// Hero content fade+rise on scroll
+const heroContent=document.getElementById('hero-content');
+layers.push({el:heroContent,speed:.28,type:'hero-content'});
+
+let ticking=false;
+let lastScrollY=0;
+function onScroll(){
+  lastScrollY=window.scrollY;
+  if(!ticking){
+    requestAnimationFrame(()=>{
+      const sy=lastScrollY;
+      layers.forEach(({el,speed,type})=>{
+        if(!el)return;
+        if(type==='scroll-y'){
+          el.style.transform=`translateY(${sy*speed}px) translateZ(0)`;
+        } else if(type==='bgword'){
+          const rect=el.closest('section').getBoundingClientRect();
+          const offset=-rect.top*speed;
+          el.style.transform=`translateY(calc(-50% + ${offset}px)) translateZ(0)`;
+        } else if(type==='hero-content'){
+          const progress=Math.min(sy/700,1);
+          el.style.transform=`translateY(${sy*speed}px) translateZ(0)`;
+          el.style.opacity=1-progress*1.4;
+        }
+      });
+      ticking=false;
+    });
+    ticking=true;
+  }
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+
+// ─── MOUSE PARALLAX on HERO (only when hero visible) ─────────────────
+const heroSection=document.getElementById('hero');
+const heroLayers=[
+  {el:document.getElementById('hero-glow1'),sx:25,sy:15},
+  {el:document.getElementById('hero-glow2'),sx:-18,sy:-12},
+  {el:document.getElementById('hero-glow3'),sx:35,sy:22},
+  {el:document.getElementById('hero-grid'),sx:6,sy:4},
+  {el:document.getElementById('hero-lines'),sx:10,sy:8},
+];
+let hmx=0,hmy=0,htx=Array(heroLayers.length).fill(0),hty=Array(heroLayers.length).fill(0);
+document.addEventListener('mousemove',e=>{
+  if(scrollY>window.innerHeight)return;
+  hmx=(e.clientX/window.innerWidth-.5)*2;
+  hmy=(e.clientY/window.innerHeight-.5)*2;
+});
+(function animMouse(){
+  heroLayers.forEach(({el,sx,sy},i)=>{
+    htx[i]+=(hmx*sx-htx[i])*.08;
+    hty[i]+=(hmy*sy-hty[i])*.08;
+    // Only set transform if no scroll override active
+    if(scrollY<window.innerHeight*.5){
+      el.style.transform=`translate(${htx[i]}px,${hty[i]}px) translateZ(0)`;
+    }
+  });
+  requestAnimationFrame(animMouse);
+})();
+
+// ─── SCROLL REVEAL (IntersectionObserver) ────────────────────────────
+const revObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('on');
+      // Skill bars
+      e.target.querySelectorAll('.hex-fill').forEach(f=>
+        setTimeout(()=>f.classList.add('go'),300)
+      );
+    }
+  });
+},{threshold:.12,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.rv').forEach(el=>revObs.observe(el));
+
+// Individual skill bars
+const barObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const f=e.target.querySelector('.hex-fill');
+      if(f)setTimeout(()=>f.classList.add('go'),150);
+    }
+  });
+},{threshold:.7});
+document.querySelectorAll('.hex-card').forEach(el=>barObs.observe(el));
+
+// ─── PORTRAIT inner parallax ─────────────────────────────────────────
+const portInner=document.querySelector('[data-parallax-inner]');
+if(portInner){
+  window.addEventListener('scroll',()=>{
+    const rect=portInner.closest('section').getBoundingClientRect();
+    const progress=(window.innerHeight*.5-rect.top)/rect.height;
+    portInner.style.transform=`translateY(${progress*-24}px) translateZ(0)`;
+  },{passive:true});
+}
+
+// ─── FORM ─────────────────────────────────────────────────────────────
+function submitForm(e){
+  e.preventDefault();
+  const btn=document.getElementById('send-btn');
+  btn.textContent='✓ Sent!';btn.style.background='#00c853';
+  setTimeout(()=>{btn.textContent='Send Message →';btn.style.background='';e.target.reset();},3000);
+}
+
+// ─── SMOOTH SCROLL ────────────────────────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}
+  });
+});
+</script>
+</body>
+</html>
